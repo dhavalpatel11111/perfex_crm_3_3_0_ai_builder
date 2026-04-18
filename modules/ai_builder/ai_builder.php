@@ -3,43 +3,51 @@
 defined('BASEPATH') or exit('No direct script access allowed');
 
 /*
-Module Name: Ai Builder
-Description: Ai Builder by Palladium Hub
+Module Name: AI Builder
+Description: Transform your Perfex CRM into a coding powerhouse with AI Agents for every module.
 Version: 1.0.0
-Author: Palladium Hub
-Author URI: https://palladiumhub.com
+Requires at least: 3.3.0
 */
 
 define('AI_BUILDER_MODULE_NAME', 'ai_builder');
-hooks()->add_action('admin_init', 'ai_builder_module_init_menu_items');
-register_activation_hook(AI_BUILDER_MODULE_NAME, 'ai_builder_module_activation_hook');
-register_language_files('ai_builder', ['ai_builder']);
+
 $CI = &get_instance();
-$CI->load->helper(AI_BUILDER_MODULE_NAME . '/ai_builder');
 
+/**
+ * Register activation hook
+ */
+register_activation_hook(AI_BUILDER_MODULE_NAME, 'ai_builder_activation_hook');
 
-function ai_builder_module_init_menu_items()
-{
-    $CI = &get_instance();
-    if (!is_admin()) {
-        return;
-    }
-    $CI->app_menu->add_sidebar_menu_item('ai_builder', [
-        'name'     => _l('ai_builder'),
-        'icon'     => 'fa fa-users',
-        'position' => 5,
-    ]);
-
-    $CI->app_menu->add_sidebar_children_item('ai_builder', [
-        'slug'     => 'settings',
-        'name'     => _l('settings'),
-        'href'     => admin_url('ai_builder/settings'),
-        'position' => 1,
-    ]);
-}
-
-function ai_builder_module_activation_hook()
+function ai_builder_activation_hook()
 {
     $CI = &get_instance();
     require_once(__DIR__ . '/install.php');
 }
+
+/**
+ * Register language files
+ */
+register_language_files(AI_BUILDER_MODULE_NAME, [AI_BUILDER_MODULE_NAME]);
+
+/**
+ * Add Menu Item
+ */
+hooks()->add_action('admin_init', 'ai_builder_init_menu_items');
+
+function ai_builder_init_menu_items()
+{
+    if (is_admin()) {
+        $CI = &get_instance();
+        $CI->app_menu->add_setup_menu_item('ai-builder', [
+            'name'     => 'AI Builder',
+            'href'     => admin_url('ai_builder/settings'),
+            'position' => 65,
+            'icon'     => 'fa fa-magic',
+        ]);
+    }
+}
+
+/**
+ * Helper to check agent status
+ */
+require_once(__DIR__ . '/helpers/ai_builder_helper.php');
